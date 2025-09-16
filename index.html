@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>September - 塔羅牌指引</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #000000;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Phase Management */
+        .phase {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        .phase.active {
+            display: flex;
+            opacity: 1;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Phase 1: Guidance Screen */
+        .guidance-container {
+            text-align: center;
+            max-width: 800px;
+            padding: 40px;
+        }
+
+        .guidance-text {
+            font-size: 2.5rem;
+            font-weight: 400;
+            line-height: 1.8;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.5s ease-out;
+            letter-spacing: 2px;
+        }
+
+        .guidance-text.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Phase 2: Shuffling Animation */
+        .shuffle-container {
+            text-align: center;
+            position: relative;
+        }
+
+        .shuffle-animation {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            margin: 0 auto 40px;
+        }
+
+        .shuffle-card {
+            position: absolute;
+            width: 80px;
+            height: 120px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            border: 2px solid #d4af37;
+            border-radius: 8px;
+            animation: shuffleFloat 2s ease-in-out infinite;
+            animation-delay: var(--delay);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        @keyframes shuffleFloat {
+            0%, 100% { 
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 0.8;
+            }
+            50% { 
+                transform: translateY(-50px) rotate(180deg) scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        .shuffle-text {
+            font-size: 1.8rem;
+            color: #d4af37;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        /* Phase 3: Card Selection */
+        .selection-container {
+            width: 100%;
+            height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .selection-title {
+            font-size: 2rem;
+            color: #d4af37;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 15px;
+            max-width: 1200px;
+            width: 100%;
+            max-height: 70vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        /* Card Styles */
+        .card {
+            width: 80px;
+            height: 120px;
+            perspective: 1000px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.05);
+        }
+
+        .card-back, .card-front {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            border: 2px solid #d4af37;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+            backface-visibility: hidden;
+            transition: transform 0.8s ease;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-back::before {
+            content: "✦";
+            font-size: 2rem;
+            color: #d4af37;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
+        }
+
+        .card-front {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, #2d1b69, #1a1a2e);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+        }
+
+        .card.flipped .card-back {
+            transform: rotateY(-180deg);
+        }
+
+        .card.flipped .card-front {
+            transform: rotateY(0deg);
+        }
+
+        /* Phase 4: Card Reveal */
+        .reveal-container {
+            text-align: center;
+            max-width: 800px;
+            padding: 40px;
+        }
+
+        .card-reveal {
+            margin-bottom: 40px;
+        }
+
+        .selected-card {
+            width: 200px;
+            height: 300px;
+            margin: 0 auto 40px;
+        }
+
+        .card-info {
+            text-align: left;
+            background: rgba(26, 26, 46, 0.8);
+            border: 2px solid #d4af37;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+        }
+
+        .card-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #d4af37;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .card-position {
+            font-size: 1.5rem;
+            color: #d4af37;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .card-interpretation {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #ffffff;
+            text-align: justify;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #d4af37, #b8941f);
+            border: none;
+            border-radius: 8px;
+            color: #1a1a2e;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 12px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .guidance-text {
+                font-size: 1.8rem;
+                padding: 20px;
+            }
+            
+            .selection-title {
+                font-size: 1.5rem;
+                margin-bottom: 20px;
+            }
+            
+            .cards-grid {
+                grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+                gap: 10px;
+                padding: 10px;
+            }
+            
+            .card {
+                width: 60px;
+                height: 90px;
+            }
+            
+            .selected-card {
+                width: 160px;
+                height: 240px;
+            }
+            
+            .card-info {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Phase 1: Guidance Screen -->
+    <div id="guidance-phase" class="phase active">
+        <div class="guidance-container">
+            <div id="guidance-text" class="guidance-text"></div>
+        </div>
+    </div>
+
+    <!-- Phase 2: Shuffling Animation -->
+    <div id="shuffle-phase" class="phase">
+        <div class="shuffle-container">
+            <div class="shuffle-animation">
+                <div class="shuffle-card" style="--delay: 0s"></div>
+                <div class="shuffle-card" style="--delay: 0.2s"></div>
+                <div class="shuffle-card" style="--delay: 0.4s"></div>
+                <div class="shuffle-card" style="--delay: 0.6s"></div>
+                <div class="shuffle-card" style="--delay: 0.8s"></div>
+            </div>
+            <div class="shuffle-text">正在為您洗牌...</div>
+        </div>
+    </div>
+
+    <!-- Phase 3: Card Selection -->
+    <div id="selection-phase" class="phase">
+        <div class="selection-container">
+            <div class="selection-title">請你用你最深的直覺點選一張牌面</div>
+            <div class="cards-grid" id="cards-grid">
+                <!-- 78 cards will be generated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Phase 4: Card Reveal -->
+    <div id="reveal-phase" class="phase">
+        <div class="reveal-container">
+            <div class="card-reveal">
+                <div class="card selected-card" id="selected-card">
+                    <div class="card-back"></div>
+                    <div class="card-front">
+                        <div class="card-name" id="card-name"></div>
+                    </div>
+                </div>
+                <div class="card-info">
+                    <div class="card-position" id="card-position"></div>
+                    <div class="card-interpretation" id="card-interpretation"></div>
+                </div>
+            </div>
+            <button class="restart-btn" onclick="restartReading()">重新抽牌</button>
+        </div>
+    </div>
+
+    <script>
+        // 簡化的塔羅牌資料
+        const TAROT_CARDS = [
+            {
+                name: "愚者",
+                upright: { interpretation: "愚者代表新的開始和無限的可能性。這張牌鼓勵你以開放的心態迎接未知，相信直覺的指引。現在是時候踏出舒適圈，勇敢地追求你的夢想了。" },
+                reversed: { interpretation: "逆位的愚者提醒你在行動前需要更多思考。避免衝動決定，確保你的計劃有足夠的基礎。現在可能不是冒險的最佳時機。" }
+            },
+            {
+                name: "魔術師",
+                upright: { interpretation: "魔術師象徵你擁有將想法化為現實的力量。所有必要的工具和資源都在你手中，現在需要的是專注和決心。相信自己的能力，積極行動。" },
+                reversed: { interpretation: "逆位魔術師警告你可能在濫用自己的才能，或者缺乏足夠的專注力。檢視你的動機是否純正，避免操縱他人的行為。" }
+            },
+            {
+                name: "女祭司",
+                upright: { interpretation: "女祭司邀請你深入探索內心世界，聆聽直覺的聲音。答案就在你的內心深處，需要靜心冥想才能獲得真正的洞察。相信你的第六感。" },
+                reversed: { interpretation: "逆位女祭司提示你可能過於依賴邏輯思考，而忽略了內在的聲音。或者有些重要的資訊被隱藏，需要更深入的探索。" }
+            },
+            {
+                name: "皇后",
+                upright: { interpretation: "皇后代表豐盛和創造力的展現。這是一個充滿生命力的時期，適合培育新的計劃或關係。你的創造力正處於巔峰，善用這股能量。" },
+                reversed: { interpretation: "逆位皇后暗示你的創造力可能受到阻礙，或者過度依賴他人。重新連結你的創造本源，培養自信心。" }
+            }
+        ];
+
+        // 主應用程式類
+        class TarotApp {
+            constructor() {
+                this.currentPhase = 1;
+                this.selectedCard = null;
+                this.guidanceMessages = [
+                    "請你找一個獨自的空間，靜下心來",
+                    "想著你遇到的問題", 
+                    "然後",
+                    "邀請你的指導靈給你一些指引訊息"
+                ];
+                this.currentMessageIndex = 0;
+                
+                this.init();
+            }
+            
+            init() {
+                this.startGuidancePhase();
+            }
+            
+            // 第一階段：引導畫面
+            startGuidancePhase() {
+                this.showPhase('guidance-phase');
+                this.displayGuidanceMessages();
+            }
+            
+            displayGuidanceMessages() {
+                const guidanceText = document.getElementById('guidance-text');
+                
+                const showMessage = (index) => {
+                    if (index >= this.guidanceMessages.length) {
+                        setTimeout(() => {
+                            this.startShufflePhase();
+                        }, 2000);
+                        return;
+                    }
+                    
+                    guidanceText.textContent = this.guidanceMessages[index];
+                    guidanceText.classList.add('show');
+                    
+                    setTimeout(() => {
+                        guidanceText.classList.remove('show');
+                        setTimeout(() => {
+                            showMessage(index + 1);
+                        }, 800);
+                    }, 3000);
+                };
+                
+                showMessage(0);
+            }
+            
+            // 第二階段：洗牌動畫
+            startShufflePhase() {
+                this.showPhase('shuffle-phase');
+                setTimeout(() => {
+                    this.startSelectionPhase();
+                }, 4000);
+            }
+            
+            // 第三階段：選牌介面
+            startSelectionPhase() {
+                this.showPhase('selection-phase');
+                this.generateCardGrid();
+            }
+            
+            // 生成78張牌的網格
+            generateCardGrid() {
+                const cardsGrid = document.getElementById('cards-grid');
+                cardsGrid.innerHTML = '';
+                
+                for (let i = 0; i < 78; i++) {
+                    const cardElement = document.createElement('div');
+                    cardElement.className = 'card';
+                    cardElement.dataset.cardIndex = i;
+                    
+                    cardElement.innerHTML = `
+                        <div class="card-back"></div>
+                        <div class="card-front"></div>
+                    `;
+                    
+                    cardElement.addEventListener('click', () => {
+                        this.selectCard(i, cardElement);
+                    });
+                    
+                    cardsGrid.appendChild(cardElement);
+                    
+                    setTimeout(() => {
+                        cardElement.style.opacity = '1';
+                        cardElement.style.transform = 'translateY(0)';
+                    }, i * 20);
+                }
+            }
+            
+            // 選擇牌卡
+            selectCard(cardIndex, cardElement) {
+                const allCards = document.querySelectorAll('.card');
+                allCards.forEach(card => {
+                    card.style.pointerEvents = 'none';
+                });
+                
+                // 隨機選擇塔羅牌
+                const randomCard = TAROT_CARDS[Math.floor(Math.random() * TAROT_CARDS.length)];
+                const isReversed = Math.random() < 0.5;
+                
+                this.selectedCard = {
+                    ...randomCard,
+                    isReversed: isReversed,
+                    position: isReversed ? "逆位" : "正位",
+                    currentInterpretation: isReversed ? randomCard.reversed.interpretation : randomCard.upright.interpretation
+                };
+                
+                cardElement.classList.add('selected');
+                
+                setTimeout(() => {
+                    this.startRevealPhase(cardElement);
+                }, 1000);
+            }
+            
+            // 第四階段：牌面翻開與解析
+            startRevealPhase(cardElement) {
+                this.showPhase('reveal-phase');
+                
+                const selectedCardElement = document.getElementById('selected-card');
+                const cardName = document.getElementById('card-name');
+                const cardPosition = document.getElementById('card-position');
+                const cardInterpretation = document.getElementById('card-interpretation');
+                
+                setTimeout(() => {
+                    selectedCardElement.classList.add('flipped');
+                    
+                    cardName.textContent = this.selectedCard.name;
+                    cardPosition.textContent = this.selectedCard.position;
+                    cardInterpretation.textContent = this.selectedCard.currentInterpretation;
+                    
+                }, 500);
+            }
+            
+            // 顯示指定階段
+            showPhase(phaseId) {
+                const phases = document.querySelectorAll('.phase');
+                phases.forEach(phase => {
+                    phase.classList.remove('active');
+                });
+                
+                const targetPhase = document.getElementById(phaseId);
+                if (targetPhase) {
+                    targetPhase.classList.add('active');
+                }
+            }
+            
+            // 重新開始占卜
+            restart() {
+                this.currentPhase = 1;
+                this.selectedCard = null;
+                this.currentMessageIndex = 0;
+                
+                const guidanceText = document.getElementById('guidance-text');
+                const selectedCard = document.getElementById('selected-card');
+                
+                guidanceText.classList.remove('show');
+                selectedCard.classList.remove('flipped');
+                
+                this.startGuidancePhase();
+            }
+        }
+
+        // 重新開始占卜的全域函數
+        function restartReading() {
+            if (window.tarotApp) {
+                window.tarotApp.restart();
+            }
+        }
+
+        // 當DOM載入完成後初始化應用程式
+        document.addEventListener('DOMContentLoaded', () => {
+            window.tarotApp = new TarotApp();
+        });
+
+        // 添加鍵盤支援
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                restartReading();
+            }
+        });
+
+        // 防止右鍵菜單
+        document.addEventListener('contextmenu', (event) => {
+            event.preventDefault();
+        });
+    </script>
+</body>
+</html>
